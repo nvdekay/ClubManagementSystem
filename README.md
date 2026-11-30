@@ -23,6 +23,7 @@ tổ chức sự kiện, kinh phí, cơ sở vật chất đến báo cáo và �
 
 - [Giới thiệu](#giới-thiệu)
 - [Tính năng](#tính-năng)
+- [Giao diện](#giao-diện)
 - [Công nghệ](#công-nghệ)
 - [Kiến trúc](#kiến-trúc)
 - [Chạy dự án lần đầu](#chạy-dự-án-lần-đầu-sau-khi-clone)
@@ -68,6 +69,78 @@ actor, use case (UC) và quy tắc nghiệp vụ (BR) ở [`docs/srs.md`](docs/s
 | Thông báo & job nền | Hộp thư trong app theo không gian làm việc, email qua outbox, job nền nhắc hạn và tự xử lý hồ sơ quá hạn |
 
 Ánh xạ từ use case ra route server và trang client: [`docs/03-implementation/uc-code-mapping.md`](docs/03-implementation/uc-code-mapping.md).
+
+## Giao diện
+
+### Đặc điểm chung
+
+- **Hai shell:** khu công khai (`PublicLayout`, thanh menu trên cùng) và khu làm việc sau đăng nhập
+  (`WorkspaceShell`, thanh bên chia nhóm theo không gian làm việc, breadcrumb, chuông thông báo).
+- **Ba không gian làm việc** theo vai trò: Sinh viên, CLB (mỗi CLB một không gian), ICPDP. Tài
+  khoản có nhiều vai trò chọn ở màn `/workspace` và đổi qua thẻ ở đầu thanh bên, không cần đăng
+  nhập lại. Mục trên thanh bên và nút thao tác ẩn hiện theo permission mà `/auth/me` trả về.
+- **Song ngữ Việt / Anh** (i18next, nút **EN/VI** ở thanh trên) và **giao diện sáng / tối**.
+- **Phong cách:** tông cam FPT (`#F37021` cho điểm nhấn, `#C84C0C` cho chữ và nút để đạt tương
+  phản WCAG AA), font Be Vietnam Pro, Tailwind CSS 4 và bộ component dùng chung ở
+  [`client/src/components/ui/`](client/src/components/ui) (button, dialog, table, select, toast…).
+- **Responsive:** thanh bên thu lại thành menu trên màn hình nhỏ.
+- Form chỉ đánh dấu và báo lỗi tại chỗ ở trường bắt buộc; rời trang khi còn thay đổi chưa lưu
+  sẽ được hỏi lại.
+
+### Bản đồ màn hình
+
+| Khu | Đường dẫn | Màn hình tiêu biểu |
+|---|---|---|
+| Công khai | `/`, `/clubs`, `/clubs/:id`, `/events`, `/events/:id`, `/login` | Trang chủ, danh bạ CLB, chi tiết CLB, lịch sự kiện, đăng nhập |
+| Chọn không gian | `/workspace` | Một thẻ cho mỗi không gian tài khoản được vào |
+| Sinh viên | `/student`, `/workspace/clubs`, `/workspace/recruitment`, `/workspace/applications`, `/workspace/event-registrations`, `/workspace/complaints` | Tổng quan, CLB của tôi, ứng tuyển, thành lập CLB, sự kiện của tôi, khiếu nại |
+| CLB | `/club/:clubId` và các trang con `members`, `recruitment`, `board`, `events`, `event-attendance`, `budgets`, `rooms`, `bookings`, `event-reports`, `periodic-reports`, `evaluations`, `settings`… | Tổng quan CLB, thành viên, tuyển thành viên, ban chủ nhiệm, sự kiện, điểm danh, kinh phí, phòng, báo cáo, đánh giá, thiết lập |
+| ICPDP | `/icpdp`, `/icpdp/clubs`, `/icpdp/accounts`, `/workspace/reviews`, `/workspace/event-proposals`, `/workspace/budgets`, `/workspace/properties`, `/workspace/evaluations`, `/workspace/policy`, `/workspace/exports`… | Dashboard SLA, quản lý CLB, các hàng chờ thẩm định, cơ sở vật chất, đánh giá, chính sách, tài khoản, xuất dữ liệu |
+
+Danh sách route đầy đủ nằm ở [`client/src/main.tsx`](client/src/main.tsx).
+
+### Ảnh chụp màn hình
+
+Ảnh chụp tự động bằng Playwright từ app thật trên dữ liệu mẫu (`npm run guide:screenshots`).
+Hướng dẫn từng bước cho mọi màn hình (73 ảnh):
+**[`docs/04-user-guide/guide-book.md`](docs/04-user-guide/guide-book.md)**.
+
+**Khu công khai và chọn không gian**
+
+| | |
+|---|---|
+| ![Đăng nhập](docs/04-user-guide/images/01-login.png) | ![Danh bạ CLB](docs/04-user-guide/images/03-club-directory.png) |
+| Đăng nhập Google | Danh bạ CLB: tìm theo tên, lọc theo lĩnh vực |
+| ![Chi tiết CLB](docs/04-user-guide/images/04-club-detail.png) | ![Lịch sự kiện](docs/04-user-guide/images/05-event-directory.png) |
+| Trang chi tiết CLB | Lịch sự kiện công khai |
+| ![Chọn không gian](docs/04-user-guide/images/06-workspace-chooser.png) | ![Tổng quan sinh viên](docs/04-user-guide/images/07-student-home.png) |
+| Chọn không gian làm việc | Tổng quan không gian Sinh viên |
+
+**Không gian Sinh viên và CLB**
+
+| | |
+|---|---|
+| ![Hồ sơ thành lập CLB](docs/04-user-guide/images/08-founding-form.png) | ![Đăng ký sự kiện](docs/04-user-guide/images/30-event-register.png) |
+| Soạn hồ sơ thành lập CLB | Đăng ký sự kiện |
+| ![Tổng quan Club Leader](docs/04-user-guide/images/11-club-leader-home.png) | ![Tổng quan Club Member](docs/04-user-guide/images/12-club-member-home.png) |
+| Tổng quan CLB của Club Leader | Tổng quan CLB của Club Member |
+| ![Đợt tuyển](docs/04-user-guide/images/17-recruitment-campaign.png) | ![Quản lý thành viên](docs/04-user-guide/images/20-members-manage.png) |
+| Đợt tuyển thành viên | Quản lý thành viên |
+| ![Đề xuất sự kiện](docs/04-user-guide/images/24-event-proposal-form.png) | ![Điểm danh](docs/04-user-guide/images/32-attendance.png) |
+| Đề xuất sự kiện kèm ngân sách | Check-in và chốt điểm danh |
+
+**Không gian ICPDP**
+
+| | |
+|---|---|
+| ![Dashboard ICPDP](docs/04-user-guide/images/64-icpdp-home.png) | ![Quản lý CLB](docs/04-user-guide/images/58-icpdp-clubs.png) |
+| Dashboard: hàng chờ, tỷ lệ duyệt đúng hạn SLA | Quản lý vòng đời CLB |
+| ![Thẩm định đề xuất](docs/04-user-guide/images/26-event-proposal-review.png) | ![Buổi bảo vệ đề xuất](docs/04-user-guide/images/72-live-defense-room.png) |
+| Thẩm định đề xuất sự kiện | Phòng bảo vệ đề xuất trực tiếp |
+| ![Kinh phí](docs/04-user-guide/images/45-budgets.png) | ![Phân phòng](docs/04-user-guide/images/35-room-allocations.png) |
+| Giải ngân kinh phí | Phân phòng học theo học kỳ |
+| ![Đánh giá CLB](docs/04-user-guide/images/54-evaluations.png) | ![Chính sách](docs/04-user-guide/images/60-policy.png) |
+| Đánh giá CLB | Chính sách nhà trường |
 
 ## Công nghệ
 
