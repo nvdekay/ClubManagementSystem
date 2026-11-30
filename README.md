@@ -1,8 +1,178 @@
+<div align="center">
+
+<img src="client/public/icon.png" alt="UCMS" width="72" />
+
 # UCMS — University Club Management System
 
-Hệ thống quản lý câu lạc bộ sinh viên trong trường đại học.
-Express 5 + Mongoose + React 19 (Vite) + TypeScript, một npm workspace.
-Clean architecture ở cả hai phía, ranh giới tầng được CI kiểm tra.
+Hệ thống quản lý câu lạc bộ sinh viên trong trường đại học: từ thành lập CLB, tuyển thành viên,
+tổ chức sự kiện, kinh phí, cơ sở vật chất đến báo cáo và đánh giá CLB.
+
+[![CI](https://github.com/nvdekay/ClubManagementSystem/actions/workflows/ci.yml/badge.svg)](https://github.com/nvdekay/ClubManagementSystem/actions/workflows/ci.yml)
+![Node](https://img.shields.io/badge/node-%3E%3D22.22-339933?logo=node.js&logoColor=white)
+![TypeScript](https://img.shields.io/badge/TypeScript-3178C6?logo=typescript&logoColor=white)
+![React](https://img.shields.io/badge/React_19-20232A?logo=react&logoColor=61DAFB)
+![Express](https://img.shields.io/badge/Express_5-000000?logo=express&logoColor=white)
+![MongoDB](https://img.shields.io/badge/MongoDB_7-47A248?logo=mongodb&logoColor=white)
+[![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
+
+![Trang chủ UCMS](docs/04-user-guide/images/02-home.png)
+
+</div>
+
+## Mục lục
+
+- [Giới thiệu](#giới-thiệu)
+- [Tính năng](#tính-năng)
+- [Giao diện](#giao-diện)
+- [Công nghệ](#công-nghệ)
+- [Kiến trúc](#kiến-trúc)
+- [Chạy dự án lần đầu](#chạy-dự-án-lần-đầu-sau-khi-clone)
+- [Kiểm tra](#kiểm-tra)
+- [Triển khai](#triển-khai-một-container)
+- [Bố cục thư mục](#bố-cục-thư-mục)
+- [Tài liệu](#tài-liệu)
+- [Quy tắc và đóng góp](#quy-tắc-và-đóng-góp)
+- [Giấy phép](#giấy-phép)
+
+## Giới thiệu
+
+UCMS thay cho việc quản lý CLB bằng biểu mẫu giấy, bảng tính và email rời rạc. Mọi hồ sơ, đề
+xuất và báo cáo đi qua một luồng phê duyệt có hạn xử lý (SLA), có thông báo trong app và qua
+email.
+
+| Người dùng | Làm gì trong hệ thống |
+|---|---|
+| **Khách** (chưa đăng nhập) | Xem trang chủ, danh bạ CLB, lịch sự kiện công khai |
+| **Sinh viên** | Ứng tuyển CLB, đăng ký sự kiện, gửi phản hồi và khiếu nại, nộp hồ sơ thành lập CLB |
+| **Club Member** (thành viên CLB) | Xem không gian thành viên, danh sách thành viên, điểm danh, phòng được phân |
+| **Club Leader** (Chủ nhiệm, Phó chủ nhiệm) | Quản lý hồ sơ CLB, tuyển thành viên, đề xuất sự kiện, kinh phí, báo cáo |
+| **ICPDP Officer** (cán bộ nhà trường) | Thẩm định mọi hồ sơ, quản lý vòng đời CLB, cơ sở vật chất, đánh giá CLB, chính sách và tài khoản |
+
+Đăng nhập bằng tài khoản Google của trường (Google OAuth, giới hạn theo domain). Định nghĩa đầy đủ
+actor, use case (UC) và quy tắc nghiệp vụ (BR) ở [`docs/srs.md`](docs/srs.md).
+
+## Tính năng
+
+| Nhóm | Chức năng chính |
+|---|---|
+| Tài khoản & cấu hình | Đăng nhập Google, phân quyền theo vai trò, chính sách nhà trường, lĩnh vực CLB, định tuyến phê duyệt, dashboard theo vai trò |
+| Vòng đời CLB | Hồ sơ thành lập và thẩm định, thiết lập hồ sơ CLB, tạm ngừng, kích hoạt lại, giải thể |
+| Ban chủ nhiệm & nhiệm kỳ | Đề cử và xác nhận ban chủ nhiệm, kế hoạch chuyển giao nhiệm kỳ, lịch sử ban chủ nhiệm |
+| Tuyển & quản lý thành viên | Đợt tuyển, đơn ứng tuyển, sàng lọc và tiếp nhận, danh sách thành viên, yêu cầu rời CLB |
+| Sự kiện | Đề xuất sự kiện kèm ngân sách, thẩm định, buổi bảo vệ đề xuất trực tiếp, công bố, đổi lịch, huỷ; sự kiện cấp trường và lời mời CLB |
+| Đăng ký & điểm danh | Đăng ký, danh sách chờ, check-in, chốt điểm danh, phản hồi sau sự kiện |
+| Kinh phí | Tạm ứng, tự chi hoàn sau, thanh toán trực tiếp nhà cung cấp, chứng từ, đối soát và hoàn trả |
+| Cơ sở vật chất | Danh mục phòng và thiết bị, phân phòng học theo học kỳ, yêu cầu đặt và thẩm định |
+| Báo cáo & tuân thủ | Báo cáo sau sự kiện, báo cáo định kỳ, hồ sơ vi phạm và giải trình |
+| Đánh giá CLB | Bộ tiêu chí, sinh bản nháp, chốt và công bố kết quả; xuất dữ liệu |
+| Phản hồi & khiếu nại | Khiếu nại của sinh viên, CLB phản hồi, ICPDP phân loại và xử lý |
+| Thông báo & job nền | Hộp thư trong app theo không gian làm việc, email qua outbox, job nền nhắc hạn và tự xử lý hồ sơ quá hạn |
+
+Ánh xạ từ use case ra route server và trang client: [`docs/03-implementation/uc-code-mapping.md`](docs/03-implementation/uc-code-mapping.md).
+
+## Giao diện
+
+### Đặc điểm chung
+
+- **Hai shell:** khu công khai (`PublicLayout`, thanh menu trên cùng) và khu làm việc sau đăng nhập
+  (`WorkspaceShell`, thanh bên chia nhóm theo không gian làm việc, breadcrumb, chuông thông báo).
+- **Ba không gian làm việc** theo vai trò: Sinh viên, CLB (mỗi CLB một không gian), ICPDP. Tài
+  khoản có nhiều vai trò chọn ở màn `/workspace` và đổi qua thẻ ở đầu thanh bên, không cần đăng
+  nhập lại. Mục trên thanh bên và nút thao tác ẩn hiện theo permission mà `/auth/me` trả về.
+- **Song ngữ Việt / Anh** (i18next, nút **EN/VI** ở thanh trên) và **giao diện sáng / tối**.
+- **Phong cách:** tông cam FPT (`#F37021` cho điểm nhấn, `#C84C0C` cho chữ và nút để đạt tương
+  phản WCAG AA), font Be Vietnam Pro, Tailwind CSS 4 và bộ component dùng chung ở
+  [`client/src/components/ui/`](client/src/components/ui) (button, dialog, table, select, toast…).
+- **Responsive:** thanh bên thu lại thành menu trên màn hình nhỏ.
+- Form chỉ đánh dấu và báo lỗi tại chỗ ở trường bắt buộc; rời trang khi còn thay đổi chưa lưu
+  sẽ được hỏi lại.
+
+### Bản đồ màn hình
+
+| Khu | Đường dẫn | Màn hình tiêu biểu |
+|---|---|---|
+| Công khai | `/`, `/clubs`, `/clubs/:id`, `/events`, `/events/:id`, `/login` | Trang chủ, danh bạ CLB, chi tiết CLB, lịch sự kiện, đăng nhập |
+| Chọn không gian | `/workspace` | Một thẻ cho mỗi không gian tài khoản được vào |
+| Sinh viên | `/student`, `/workspace/clubs`, `/workspace/recruitment`, `/workspace/applications`, `/workspace/event-registrations`, `/workspace/complaints` | Tổng quan, CLB của tôi, ứng tuyển, thành lập CLB, sự kiện của tôi, khiếu nại |
+| CLB | `/club/:clubId` và các trang con `members`, `recruitment`, `board`, `events`, `event-attendance`, `budgets`, `rooms`, `bookings`, `event-reports`, `periodic-reports`, `evaluations`, `settings`… | Tổng quan CLB, thành viên, tuyển thành viên, ban chủ nhiệm, sự kiện, điểm danh, kinh phí, phòng, báo cáo, đánh giá, thiết lập |
+| ICPDP | `/icpdp`, `/icpdp/clubs`, `/icpdp/accounts`, `/workspace/reviews`, `/workspace/event-proposals`, `/workspace/budgets`, `/workspace/properties`, `/workspace/evaluations`, `/workspace/policy`, `/workspace/exports`… | Dashboard SLA, quản lý CLB, các hàng chờ thẩm định, cơ sở vật chất, đánh giá, chính sách, tài khoản, xuất dữ liệu |
+
+Danh sách route đầy đủ nằm ở [`client/src/main.tsx`](client/src/main.tsx).
+
+### Ảnh chụp màn hình
+
+Ảnh chụp tự động bằng Playwright từ app thật trên dữ liệu mẫu (`npm run guide:screenshots`).
+Hướng dẫn từng bước cho mọi màn hình (73 ảnh):
+**[`docs/04-user-guide/guide-book.md`](docs/04-user-guide/guide-book.md)**.
+
+**Khu công khai và chọn không gian**
+
+| | |
+|---|---|
+| ![Đăng nhập](docs/04-user-guide/images/01-login.png) | ![Danh bạ CLB](docs/04-user-guide/images/03-club-directory.png) |
+| Đăng nhập Google | Danh bạ CLB: tìm theo tên, lọc theo lĩnh vực |
+| ![Chi tiết CLB](docs/04-user-guide/images/04-club-detail.png) | ![Lịch sự kiện](docs/04-user-guide/images/05-event-directory.png) |
+| Trang chi tiết CLB | Lịch sự kiện công khai |
+| ![Chọn không gian](docs/04-user-guide/images/06-workspace-chooser.png) | ![Tổng quan sinh viên](docs/04-user-guide/images/07-student-home.png) |
+| Chọn không gian làm việc | Tổng quan không gian Sinh viên |
+
+**Không gian Sinh viên và CLB**
+
+| | |
+|---|---|
+| ![Hồ sơ thành lập CLB](docs/04-user-guide/images/08-founding-form.png) | ![Đăng ký sự kiện](docs/04-user-guide/images/30-event-register.png) |
+| Soạn hồ sơ thành lập CLB | Đăng ký sự kiện |
+| ![Tổng quan Club Leader](docs/04-user-guide/images/11-club-leader-home.png) | ![Tổng quan Club Member](docs/04-user-guide/images/12-club-member-home.png) |
+| Tổng quan CLB của Club Leader | Tổng quan CLB của Club Member |
+| ![Đợt tuyển](docs/04-user-guide/images/17-recruitment-campaign.png) | ![Quản lý thành viên](docs/04-user-guide/images/20-members-manage.png) |
+| Đợt tuyển thành viên | Quản lý thành viên |
+| ![Đề xuất sự kiện](docs/04-user-guide/images/24-event-proposal-form.png) | ![Điểm danh](docs/04-user-guide/images/32-attendance.png) |
+| Đề xuất sự kiện kèm ngân sách | Check-in và chốt điểm danh |
+
+**Không gian ICPDP**
+
+| | |
+|---|---|
+| ![Dashboard ICPDP](docs/04-user-guide/images/64-icpdp-home.png) | ![Quản lý CLB](docs/04-user-guide/images/58-icpdp-clubs.png) |
+| Dashboard: hàng chờ, tỷ lệ duyệt đúng hạn SLA | Quản lý vòng đời CLB |
+| ![Thẩm định đề xuất](docs/04-user-guide/images/26-event-proposal-review.png) | ![Buổi bảo vệ đề xuất](docs/04-user-guide/images/72-live-defense-room.png) |
+| Thẩm định đề xuất sự kiện | Phòng bảo vệ đề xuất trực tiếp |
+| ![Kinh phí](docs/04-user-guide/images/45-budgets.png) | ![Phân phòng](docs/04-user-guide/images/35-room-allocations.png) |
+| Giải ngân kinh phí | Phân phòng học theo học kỳ |
+| ![Đánh giá CLB](docs/04-user-guide/images/54-evaluations.png) | ![Chính sách](docs/04-user-guide/images/60-policy.png) |
+| Đánh giá CLB | Chính sách nhà trường |
+
+## Công nghệ
+
+| Phần | Công nghệ |
+|---|---|
+| Client | React 19, Vite 8, React Router 8, TanStack Query 5, Tailwind CSS 4, i18next |
+| Server | Node.js ≥ 22.22, Express 5, Mongoose 9, Zod 4, OpenAPI (Swagger UI ở `/docs`) |
+| Cơ sở dữ liệu | MongoDB 7, chạy replica set (cần cho transaction nhiều document) |
+| Xác thực | Google OAuth, phiên trong cookie `ucms_session`, chống CSRF bằng header `X-CSRF-Token` |
+| Dịch vụ ngoài | Cloudinary (lưu tệp), Google SMTP (email) |
+| Kiểm thử | Vitest (unit + integration), Playwright (end-to-end) |
+| Công cụ | TypeScript, ESLint, Prettier, Docker, GitHub Actions, Dependabot, gitleaks |
+
+## Kiến trúc
+
+Một npm workspace gồm `server/` và `client/`, clean architecture ở cả hai phía; ranh giới tầng
+được `scripts/check-constitution.sh` kiểm tra trên CI.
+
+```
+Trình duyệt ──► client (React, Vite) ──/api──► server (Express)
+                                                 interface/  HTTP routes, OpenAPI, job nền
+                                                 usecase/    nghiệp vụ, kiểm tra quyền CLB
+                                                 domain/     thực thể, port repository
+                                                 infra/      MongoDB, Cloudinary, SMTP
+```
+
+- `server/src/main.ts` dựng mọi repository rồi truyền vào `buildApp(deps)`; route chỉ được mount
+  khi đủ dependency, và `/docs` chỉ hiện route thực sự chạy.
+- Phân quyền CLB kiểm tra ở tầng usecase; UI ẩn hiện theo permission nhưng server vẫn tự kiểm tra.
+- Bản production là một image Docker: Express phục vụ cả API lẫn bản build của client.
+
+Chi tiết: [`.rules/architecture.md`](.rules/architecture.md) và [`CLAUDE.md`](CLAUDE.md).
 
 ## Chạy dự án lần đầu (sau khi clone)
 
@@ -236,7 +406,7 @@ docker compose -f docker-compose.prod.yml exec -T mongo \
   mongorestore --drop --archive --gzip < ucms-2026-11-26.archive.gz
 ```
 
-## Bố cục
+## Bố cục thư mục
 
 ```
 server/       Express API — clean architecture (domain / usecase / interface / infra)
@@ -256,10 +426,18 @@ khác nằm trong [`docs/`](docs/README.md). Mapping code và phần còn thiế
 [`docs/current-implementation.md`](docs/current-implementation.md), và kế hoạch triển khai kèm thiết kế cơ sở dữ liệu ở
 [`docs/03-implementation/`](docs/03-implementation/README.md).
 
-## Quy tắc
+## Quy tắc và đóng góp
 
 Quy tắc — cho cả người đóng góp lẫn AI agent — nằm trong một thư mục duy nhất:
 **[.rules/](.rules/README.md)**. `CLAUDE.md` và `AGENTS.md` chỉ là con trỏ tới đó.
+
+Quy trình đóng góp:
+
+1. Tạo nhánh từ `main`; tính năng mới bắt đầu bằng spec trong `.sdd/specs/feat-<tên>/`.
+2. Đọc `README.md` của thư mục sắp ghi file vào, cùng [`.rules/backend.md`](.rules/backend.md) hoặc
+   [`.rules/frontend.md`](.rules/frontend.md).
+3. Chạy `npm run check` cho tới khi xanh (Definition of Done).
+4. Mở pull request vào `main`; CI phải qua cả năm job.
 
 Quy ước ngôn ngữ: **tài liệu viết bằng tiếng Việt**, còn **code, comment, commit, config, thông
 báo lỗi và test viết bằng tiếng Anh** — chi tiết ở [`.rules/README.md`](.rules/README.md) §5.
