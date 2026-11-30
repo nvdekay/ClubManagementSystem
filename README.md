@@ -29,9 +29,9 @@ tổ chức sự kiện, kinh phí, cơ sở vật chất đến báo cáo và �
 - [Chạy dự án lần đầu](#chạy-dự-án-lần-đầu-sau-khi-clone)
 - [Kiểm tra](#kiểm-tra)
 - [Triển khai](#triển-khai-một-container)
-- [Bố cục](#bố-cục)
+- [Bố cục thư mục](#bố-cục-thư-mục)
 - [Tài liệu](#tài-liệu)
-- [Quy tắc](#quy-tắc)
+- [Quy tắc và đóng góp](#quy-tắc-và-đóng-góp)
 - [Giấy phép](#giấy-phép)
 
 ## Giới thiệu
@@ -406,7 +406,7 @@ docker compose -f docker-compose.prod.yml exec -T mongo \
   mongorestore --drop --archive --gzip < ucms-2026-11-26.archive.gz
 ```
 
-## Bố cục
+## Bố cục thư mục
 
 ```
 server/       Express API — clean architecture (domain / usecase / interface / infra)
@@ -426,10 +426,18 @@ khác nằm trong [`docs/`](docs/README.md). Mapping code và phần còn thiế
 [`docs/current-implementation.md`](docs/current-implementation.md), và kế hoạch triển khai kèm thiết kế cơ sở dữ liệu ở
 [`docs/03-implementation/`](docs/03-implementation/README.md).
 
-## Quy tắc
+## Quy tắc và đóng góp
 
 Quy tắc — cho cả người đóng góp lẫn AI agent — nằm trong một thư mục duy nhất:
 **[.rules/](.rules/README.md)**. `CLAUDE.md` và `AGENTS.md` chỉ là con trỏ tới đó.
+
+Quy trình đóng góp:
+
+1. Tạo nhánh từ `main`; tính năng mới bắt đầu bằng spec trong `.sdd/specs/feat-<tên>/`.
+2. Đọc `README.md` của thư mục sắp ghi file vào, cùng [`.rules/backend.md`](.rules/backend.md) hoặc
+   [`.rules/frontend.md`](.rules/frontend.md).
+3. Chạy `npm run check` cho tới khi xanh (Definition of Done).
+4. Mở pull request vào `main`; CI phải qua cả năm job.
 
 Quy ước ngôn ngữ: **tài liệu viết bằng tiếng Việt**, còn **code, comment, commit, config, thông
 báo lỗi và test viết bằng tiếng Anh** — chi tiết ở [`.rules/README.md`](.rules/README.md) §5.
