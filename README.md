@@ -1,8 +1,105 @@
+<div align="center">
+
+<img src="client/public/icon.png" alt="UCMS" width="72" />
+
 # UCMS — University Club Management System
 
-Hệ thống quản lý câu lạc bộ sinh viên trong trường đại học.
-Express 5 + Mongoose + React 19 (Vite) + TypeScript, một npm workspace.
-Clean architecture ở cả hai phía, ranh giới tầng được CI kiểm tra.
+Hệ thống quản lý câu lạc bộ sinh viên trong trường đại học: từ thành lập CLB, tuyển thành viên,
+tổ chức sự kiện, kinh phí, cơ sở vật chất đến báo cáo và đánh giá CLB.
+
+[![CI](https://github.com/nvdekay/ClubManagementSystem/actions/workflows/ci.yml/badge.svg)](https://github.com/nvdekay/ClubManagementSystem/actions/workflows/ci.yml)
+![Node](https://img.shields.io/badge/node-%3E%3D22.22-339933?logo=node.js&logoColor=white)
+![TypeScript](https://img.shields.io/badge/TypeScript-3178C6?logo=typescript&logoColor=white)
+![React](https://img.shields.io/badge/React_19-20232A?logo=react&logoColor=61DAFB)
+![Express](https://img.shields.io/badge/Express_5-000000?logo=express&logoColor=white)
+![MongoDB](https://img.shields.io/badge/MongoDB_7-47A248?logo=mongodb&logoColor=white)
+[![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
+
+![Trang chủ UCMS](docs/04-user-guide/images/02-home.png)
+
+</div>
+
+## Mục lục
+
+- [Giới thiệu](#giới-thiệu)
+- [Tính năng](#tính-năng)
+- [Công nghệ](#công-nghệ)
+- [Kiến trúc](#kiến-trúc)
+- [Chạy dự án lần đầu](#chạy-dự-án-lần-đầu-sau-khi-clone)
+- [Kiểm tra](#kiểm-tra)
+- [Triển khai](#triển-khai-một-container)
+- [Bố cục](#bố-cục)
+- [Tài liệu](#tài-liệu)
+- [Quy tắc](#quy-tắc)
+- [Giấy phép](#giấy-phép)
+
+## Giới thiệu
+
+UCMS thay cho việc quản lý CLB bằng biểu mẫu giấy, bảng tính và email rời rạc. Mọi hồ sơ, đề
+xuất và báo cáo đi qua một luồng phê duyệt có hạn xử lý (SLA), có thông báo trong app và qua
+email.
+
+| Người dùng | Làm gì trong hệ thống |
+|---|---|
+| **Khách** (chưa đăng nhập) | Xem trang chủ, danh bạ CLB, lịch sự kiện công khai |
+| **Sinh viên** | Ứng tuyển CLB, đăng ký sự kiện, gửi phản hồi và khiếu nại, nộp hồ sơ thành lập CLB |
+| **Club Member** (thành viên CLB) | Xem không gian thành viên, danh sách thành viên, điểm danh, phòng được phân |
+| **Club Leader** (Chủ nhiệm, Phó chủ nhiệm) | Quản lý hồ sơ CLB, tuyển thành viên, đề xuất sự kiện, kinh phí, báo cáo |
+| **ICPDP Officer** (cán bộ nhà trường) | Thẩm định mọi hồ sơ, quản lý vòng đời CLB, cơ sở vật chất, đánh giá CLB, chính sách và tài khoản |
+
+Đăng nhập bằng tài khoản Google của trường (Google OAuth, giới hạn theo domain). Định nghĩa đầy đủ
+actor, use case (UC) và quy tắc nghiệp vụ (BR) ở [`docs/srs.md`](docs/srs.md).
+
+## Tính năng
+
+| Nhóm | Chức năng chính |
+|---|---|
+| Tài khoản & cấu hình | Đăng nhập Google, phân quyền theo vai trò, chính sách nhà trường, lĩnh vực CLB, định tuyến phê duyệt, dashboard theo vai trò |
+| Vòng đời CLB | Hồ sơ thành lập và thẩm định, thiết lập hồ sơ CLB, tạm ngừng, kích hoạt lại, giải thể |
+| Ban chủ nhiệm & nhiệm kỳ | Đề cử và xác nhận ban chủ nhiệm, kế hoạch chuyển giao nhiệm kỳ, lịch sử ban chủ nhiệm |
+| Tuyển & quản lý thành viên | Đợt tuyển, đơn ứng tuyển, sàng lọc và tiếp nhận, danh sách thành viên, yêu cầu rời CLB |
+| Sự kiện | Đề xuất sự kiện kèm ngân sách, thẩm định, buổi bảo vệ đề xuất trực tiếp, công bố, đổi lịch, huỷ; sự kiện cấp trường và lời mời CLB |
+| Đăng ký & điểm danh | Đăng ký, danh sách chờ, check-in, chốt điểm danh, phản hồi sau sự kiện |
+| Kinh phí | Tạm ứng, tự chi hoàn sau, thanh toán trực tiếp nhà cung cấp, chứng từ, đối soát và hoàn trả |
+| Cơ sở vật chất | Danh mục phòng và thiết bị, phân phòng học theo học kỳ, yêu cầu đặt và thẩm định |
+| Báo cáo & tuân thủ | Báo cáo sau sự kiện, báo cáo định kỳ, hồ sơ vi phạm và giải trình |
+| Đánh giá CLB | Bộ tiêu chí, sinh bản nháp, chốt và công bố kết quả; xuất dữ liệu |
+| Phản hồi & khiếu nại | Khiếu nại của sinh viên, CLB phản hồi, ICPDP phân loại và xử lý |
+| Thông báo & job nền | Hộp thư trong app theo không gian làm việc, email qua outbox, job nền nhắc hạn và tự xử lý hồ sơ quá hạn |
+
+Ánh xạ từ use case ra route server và trang client: [`docs/03-implementation/uc-code-mapping.md`](docs/03-implementation/uc-code-mapping.md).
+
+## Công nghệ
+
+| Phần | Công nghệ |
+|---|---|
+| Client | React 19, Vite 8, React Router 8, TanStack Query 5, Tailwind CSS 4, i18next |
+| Server | Node.js ≥ 22.22, Express 5, Mongoose 9, Zod 4, OpenAPI (Swagger UI ở `/docs`) |
+| Cơ sở dữ liệu | MongoDB 7, chạy replica set (cần cho transaction nhiều document) |
+| Xác thực | Google OAuth, phiên trong cookie `ucms_session`, chống CSRF bằng header `X-CSRF-Token` |
+| Dịch vụ ngoài | Cloudinary (lưu tệp), Google SMTP (email) |
+| Kiểm thử | Vitest (unit + integration), Playwright (end-to-end) |
+| Công cụ | TypeScript, ESLint, Prettier, Docker, GitHub Actions, Dependabot, gitleaks |
+
+## Kiến trúc
+
+Một npm workspace gồm `server/` và `client/`, clean architecture ở cả hai phía; ranh giới tầng
+được `scripts/check-constitution.sh` kiểm tra trên CI.
+
+```
+Trình duyệt ──► client (React, Vite) ──/api──► server (Express)
+                                                 interface/  HTTP routes, OpenAPI, job nền
+                                                 usecase/    nghiệp vụ, kiểm tra quyền CLB
+                                                 domain/     thực thể, port repository
+                                                 infra/      MongoDB, Cloudinary, SMTP
+```
+
+- `server/src/main.ts` dựng mọi repository rồi truyền vào `buildApp(deps)`; route chỉ được mount
+  khi đủ dependency, và `/docs` chỉ hiện route thực sự chạy.
+- Phân quyền CLB kiểm tra ở tầng usecase; UI ẩn hiện theo permission nhưng server vẫn tự kiểm tra.
+- Bản production là một image Docker: Express phục vụ cả API lẫn bản build của client.
+
+Chi tiết: [`.rules/architecture.md`](.rules/architecture.md) và [`CLAUDE.md`](CLAUDE.md).
 
 ## Chạy dự án lần đầu (sau khi clone)
 
